@@ -1,7 +1,7 @@
 {pkgs, ...}: {
   programs.nixvim.plugins = {
     treesitter = {
-      enable = true;
+      enable = false;
 
       settings = {
         indent.enable = true;

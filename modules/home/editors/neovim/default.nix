@@ -1,8 +1,4 @@
-{
-  lib,
-  pkgs,
-  ...
-}: {
+{pkgs, ...}: {
   home.packages = with pkgs; [
     ripgrep
     texpresso
@@ -14,6 +10,8 @@
     vimAlias = true;
     enableMan = false;
 
+    nixpkgs.config.allowUnfree = true;
+
     plugins = {
       texpresso.enable = true;
     };
@@ -23,11 +21,6 @@
         event = "VimEnter";
         command = "set nofoldenable";
         desc = "Unfold All";
-      }
-      {
-        event = "BufWrite";
-        command = "%s/\\s\\+$//e";
-        desc = "Remove Whitespaces";
       }
     ];
   };

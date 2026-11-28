@@ -11,6 +11,10 @@
       filesystem = {
         bindToCwd = false;
         followCurrentFile.enabled = true;
+        filteredItems = {
+          visible = true;
+          hideDotfiles = false;
+        };
       };
     };
 

@@ -32,6 +32,13 @@
         action = "<cmd>ToggleTerm direction=float<cr>";
         options.desc = "Toggle floating terminal window";
       }
+
+      {
+        mode = "t";
+        key = "<Esc>";
+        action = "<C-\\><C-n>";
+        options.desc = "Escape termination mode";
+      }
     ];
   };
 }

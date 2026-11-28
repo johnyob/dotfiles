@@ -50,7 +50,7 @@
       {
         mode = "n";
         key = "<leader>bd";
-        action = "<cmd>bdelete<cr>";
+        action = "<cmd>bdelete!<cr>";
         options.desc = "Delete buffer";
       }
 
