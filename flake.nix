@@ -2,11 +2,17 @@
   description = "nix system flake";
 
   inputs = {
+    systems.url = "github:nix-systems/default";
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    flake-utils.url = "github:numtide/flake-utils";
+    flake-utils = {
+      url = "github:numtide/flake-utils";
+      inputs.systems.follows = "systems";
+    };
 
-    nix-darwin.url = "github:LnL7/nix-darwin";
-    nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
+    nix-darwin = {
+      url = "github:LnL7/nix-darwin";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     treefmt = {
       url = "github:numtide/treefmt-nix";
@@ -19,6 +25,7 @@
     nixvim = {
       url = "github:nix-community/nixvim";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.systems.follows = "systems";
     };
 
     # This revision of Stylix is needed to avoid the following issue:
@@ -26,6 +33,8 @@
     stylix = {
       url = "github:danth/stylix/a14e525723c1c837b2ceacd8a37cba1f0b5e76c2";
       inputs.home-manager.follows = "home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.systems.follows = "systems";
     };
 
     haumea = {
@@ -106,6 +115,8 @@
               (mkUsers userModules)
               {
                 nixpkgs.hostPlatform = system;
+                nixpkgs.config.allowUnfree = true;
+                home-manager.useGlobalPkgs = true;
                 home-manager.extraSpecialArgs = {inherit inputs self system;};
               }
             ];
