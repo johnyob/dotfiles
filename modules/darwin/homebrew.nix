@@ -5,9 +5,8 @@
     onActivation = {
       upgrade = true;
       autoUpdate = true;
-      cleanup = "zap";
     };
 
-    casks = ["raycast" "arc" "microsoft-outlook"];
+    casks = ["raycast" "arc"];
   };
 }
