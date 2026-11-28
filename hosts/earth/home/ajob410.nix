@@ -1,5 +1,6 @@
-_: {
+{pkgs, ...}: {
   home.stateVersion = "24.05";
+  home.packages = with pkgs; [claude-code codex];
 
   # TODO: Home manager config options here
 
