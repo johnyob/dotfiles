@@ -15,7 +15,7 @@ in {
     file.".logo.png".source = ./logo.png;
 
     homeDirectory =
-      if pkgs.stdenv.isDarwin
+      if pkgs.stdenv.hostPlatform.isDarwin
       then "/Users/${username}"
       else "/home/${username}";
   };
