@@ -2,18 +2,20 @@
   programs.nixvim = {
     plugins.neo-tree = {
       enable = true;
-      sources = [
-        "filesystem"
-        "buffers"
-        "git_status"
-      ];
+      settings = {
+        sources = [
+          "filesystem"
+          "buffers"
+          "git_status"
+        ];
 
-      filesystem = {
-        bindToCwd = false;
-        followCurrentFile.enabled = true;
-        filteredItems = {
-          visible = true;
-          hideDotfiles = false;
+        filesystem = {
+          bind_to_cwd = false;
+          follow_current_file.enabled = true;
+          filtered_items = {
+            visible = true;
+            hide_dotfiles = false;
+          };
         };
       };
     };

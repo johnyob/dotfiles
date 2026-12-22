@@ -8,6 +8,10 @@
       url = "github:numtide/flake-utils";
       inputs.systems.follows = "systems";
     };
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
 
     nix-darwin = {
       url = "github:LnL7/nix-darwin";
@@ -26,15 +30,17 @@
       url = "github:nix-community/nixvim";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.systems.follows = "systems";
+      inputs.flake-parts.follows = "flake-parts";
     };
 
     # This revision of Stylix is needed to avoid the following issue:
     # https://github.com/nix-community/stylix/issues/1693.
     stylix = {
-      url = "github:danth/stylix/a14e525723c1c837b2ceacd8a37cba1f0b5e76c2";
-      inputs.home-manager.follows = "home-manager";
+      # url = "github:danth/stylix/a14e525723c1c837b2ceacd8a37cba1f0b5e76c2";
+      url = "github:danth/stylix";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.systems.follows = "systems";
+      inputs.flake-parts.follows = "flake-parts";
     };
 
     haumea = {
@@ -104,7 +110,7 @@
         userModules = modules.home or {};
         hostModules =
           lib.attrsets.collect builtins.isPath
-          (builtins.removeAttrs modules ["home"]);
+          (removeAttrs modules ["home"]);
       in
         nix-darwin.lib.darwinSystem {
           specialArgs = {inherit inputs self system;};
