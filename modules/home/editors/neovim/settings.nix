@@ -30,7 +30,8 @@
       # Disable swap file creation
       swapfile = false;
 
-      # Open new splits to the right
+      # Match the window shortcuts
+      splitbelow = true;
       splitright = true;
 
       # Hide mode indicator (lualine will show it)

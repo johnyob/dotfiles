@@ -7,6 +7,6 @@
       autoUpdate = true;
     };
 
-    casks = ["raycast" "arc"];
+    casks = ["raycast"];
   };
 }

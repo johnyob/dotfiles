@@ -63,91 +63,72 @@ let
       action = "$";
       options.desc = "Jump to end of line";
     }
-    # Windows
-    {
-      mode = "n";
-      key = "<leader>ww";
-      action = "<C-W>p";
-      options = {
-        silent = true;
-        desc = "Other window";
-      };
-    }
-
-    {
-      mode = "n";
-      key = "<leader>wd";
-      action = "<C-W>c";
-      options = {
-        silent = true;
-        desc = "Delete window";
-      };
-    }
-
-    {
-      mode = "n";
-      key = "<leader>w-";
-      action = "<C-W>s";
-      options = {
-        silent = true;
-        desc = "Split window below";
-      };
-    }
-
-    {
-      mode = "n";
-      key = "<leader>w|";
-      action = "<C-W>v";
-      options = {
-        silent = true;
-        desc = "Split window right";
-      };
-    }
-
-    {
-      mode = "n";
-      key = "<C-h>";
-      action = "<C-W>h";
-      options = {
-        silent = true;
-        desc = "Move to window left";
-      };
-    }
-
-    {
-      mode = "n";
-      key = "<C-l>";
-      action = "<C-W>l";
-      options = {
-        silent = true;
-        desc = "Move to window right";
-      };
-    }
-
-    {
-      mode = "n";
-      key = "<C-k>";
-      action = "<C-W>k";
-      options = {
-        silent = true;
-        desc = "Move to window over";
-      };
-    }
-
-    {
-      mode = "n";
-      key = "<C-j>";
-      action = "<C-W>j";
-      options = {
-        silent = true;
-        desc = "Move to window bellow";
-      };
-    }
   ];
+
+  window = key: action: desc: {
+    mode = "n";
+    key = "<leader>w${key}";
+    action = "<C-w>${action}";
+    options = {
+      inherit desc;
+      silent = true;
+    };
+  };
+
+  windows = [
+    (window "w" "p" "Previous window")
+    (window "d" "c" "Close window")
+    (window "-" "s" "Split below")
+    (window "|" "v" "Split right")
+    (window "s" "s" "Split below")
+    (window "v" "v" "Split right")
+    (window "<Left>" "5<" "Decrease width")
+    (window "<Right>" "5>" "Increase width")
+    (window "<Down>" "2-" "Decrease height")
+    (window "<Up>" "2+" "Increase height")
+    (window "=" "=" "Equalize sizes")
+    (window "o" "o" "Close other windows")
+    (window "H" "H" "Move window left")
+    (window "J" "J" "Move window down")
+    (window "K" "K" "Move window up")
+    (window "L" "L" "Move window right")
+  ];
+
+  focus = key: direction: {
+    mode = "n";
+    key = "<C-${key}>";
+    action = "<C-w>${key}";
+    options = {
+      silent = true;
+      desc = "Focus window ${direction}";
+    };
+  };
+
+  navigation = [
+    (focus "h" "left")
+    (focus "j" "below")
+    (focus "k" "above")
+    (focus "l" "right")
+  ];
+
+  group = key: name: {
+    __unkeyed = "<leader>${key}";
+    group = name;
+  };
 in {
   programs.nixvim = {
     globals.mapleader = " ";
 
-    keymaps = visual ++ normal;
+    keymaps = visual ++ normal ++ windows ++ navigation;
+
+    plugins.which-key = {
+      enable = true;
+      settings.spec = [
+        (group "b" "Buffers")
+        (group "f" "Find")
+        (group "t" "Terminals")
+        (group "w" "Windows")
+      ];
+    };
   };
 }
