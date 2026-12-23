@@ -12,6 +12,34 @@
   odysseyWorkspaces = map toString (lib.range 6 10);
   workspaces = macWorkspaces ++ odysseyWorkspaces;
 
+  # Capture the workspace before Kitty can focus an existing window.
+  newTerminal = pkgs.writeShellScript "new-terminal" ''
+    workspace=$(${aerospace} list-workspaces --focused) || exit 1
+    exec ${kitty} --single-instance --directory "$HOME" ${terminalShell} "$workspace"
+  '';
+
+  # Kitty supplies the macOS window ID. AeroSpace may still be registering it.
+  terminalShell = pkgs.writeShellScript "terminal-shell" ''
+    for attempt in {1..20}; do
+      ${aerospace} move-node-to-workspace --window-id "$WINDOWID" \
+        --focus-follows-window "$1" 2>/dev/null && break
+      sleep 0.05
+    done
+    exec "$SHELL" -l
+  '';
+
+  # Ignore repeats until Q (key code 12) is released. Check the HID state
+  # because skhd consumes the key-down before it reaches the session.
+  closeChromeWindow = pkgs.writeShellScript "close-chrome-window" ''
+    lock="$HOME/Library/Caches/skhd-chrome-q.lock"
+    /usr/bin/shlock -p $$ -f "$lock" || exit 0
+    trap 'rm -f "$lock"' EXIT
+    read -r app id < <(${aerospace} list-windows --focused --format '%{app-bundle-id} %{window-id}')
+    [[ "$app" == com.google.Chrome ]] || exit 0
+    /usr/bin/osascript -l JavaScript -e 'ObjC.import("CoreGraphics"); while ($.CGEventSourceKeyState(1, 12)) delay(0.03)' || exit 1
+    ${aerospace} close --window-id "$id"
+  '';
+
   # The persistent workspaces tell us which ranges live on this display.
   # With only one display connected both ranges are available.
   newWorkspace = pkgs.writeShellScript "new-workspace" ''
@@ -163,7 +191,11 @@ in {
       ${mod} - escape ; apps
       apps < ${mod} - escape ; default
 
-      ${mod} - return : ${kitty} --single-instance --directory "$HOME"
+      ${mod} - return : ${newTerminal}
+      ${mod} - q [
+        "Google Chrome" : ${closeChromeWindow}
+        * ~
+      ]
       ${mod} - r : ${aerospace} mode resize
       ${lib.concatStringsSep "\n" (lib.mapAttrsToList skhdBinding bindings)}
     '';
@@ -175,7 +207,7 @@ in {
     keybindings =
       lib.mapAttrs' (key: command: lib.nameValuePair "cmd+${key}" (kittyAction command)) bindings
       // {
-        "cmd+enter" = "new_os_window";
+        "cmd+enter" = kittyAction newTerminal;
         # Tiled windows share a Kitty process. Quit would close all of them.
         "cmd+q" = "close_os_window";
       };

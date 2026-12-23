@@ -5,6 +5,7 @@
 nix-darwin + home-manager
 
 ```sh
+cddf
 sudo darwin-rebuild switch --flake .#earth
 ```
 
@@ -24,6 +25,7 @@ and install the profile in System Settings. Check `chrome://policy`.
 | Keys | Action |
 | --- | --- |
 | `System+N` | New Chrome window from anywhere |
+| `System+Q` | Close this window on key release |
 | `Ctrl+Shift+H/L` | Previous / next tab |
 | `Ctrl+Shift+W` | Close tab |
 | Right `⌘` + `Shift+L` | Collapse / expand vertical tabs |
@@ -75,7 +77,8 @@ The mouse follows focus between displays.
 
 | Keys | Action |
 | --- | --- |
-| `System+Return` / `System+Q` | Open / close a macOS window |
+| `System+Return` | New Kitty window on the current workspace |
+| `System+Q` | Close this window |
 | `Ctrl+Shift+N` / `Ctrl+Shift+W` | Open / close a pane |
 | `Ctrl+Shift+T` / `Ctrl+Shift+Q` | Open / close a tab |
 | `System+C` / `System+V` | Copy / paste |

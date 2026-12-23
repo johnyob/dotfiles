@@ -51,6 +51,7 @@
 
       gpick = "git cherry-pick";
 
+      cddf = "cd ~/.config/nix-darwin";
       reload = "exec $SHELL -l";
     };
 
