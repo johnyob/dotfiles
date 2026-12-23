@@ -7,6 +7,9 @@
       autoUpdate = true;
     };
 
-    casks = ["raycast"];
+    casks = [
+      "google-chrome"
+      "raycast"
+    ];
   };
 }

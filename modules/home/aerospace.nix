@@ -8,7 +8,31 @@
   mod = "lcmd";
   aerospace = lib.getExe config.programs.aerospace.package;
   kitty = lib.getExe config.programs.kitty.package;
-  workspaces = map toString (lib.range 1 9);
+  macWorkspaces = map toString (lib.range 1 5);
+  odysseyWorkspaces = map toString (lib.range 6 10);
+  workspaces = macWorkspaces ++ odysseyWorkspaces;
+
+  # The persistent workspaces tell us which ranges live on this display.
+  # With only one display connected both ranges are available.
+  newWorkspace = pkgs.writeShellScript "new-workspace" ''
+    set -eu
+    localWorkspaces=$(${aerospace} list-workspaces --monitor focused)
+    occupied=$(${aerospace} list-workspaces --monitor focused --empty no)
+    current=$(${aerospace} list-workspaces --focused)
+
+    candidates=()
+    if grep -Fxq 1 <<< "$localWorkspaces"; then
+      candidates+=(${lib.concatStringsSep " " macWorkspaces})
+    fi
+    if grep -Fxq 6 <<< "$localWorkspaces"; then
+      candidates+=(${lib.concatStringsSep " " odysseyWorkspaces})
+    fi
+    for workspace in "''${candidates[@]}"; do
+      if [[ "$workspace" != "$current" ]] && ! grep -Fxq "$workspace" <<< "$occupied"; then
+        exec ${aerospace} workspace "$workspace"
+      fi
+    done
+  '';
   directions = {
     h = "left";
     j = "down";
@@ -17,17 +41,22 @@
   };
 
   # Use the same AeroSpace commands inside and outside Kitty.
-  bindings =
+  aerospaceBindings =
     lib.mapAttrs (_: dir: "focus ${dir}") directions
     // lib.mapAttrs' (key: dir: lib.nameValuePair "shift+${key}" "move ${dir}") directions
-    // lib.mergeAttrsList (map (n: {
-        "${n}" = "workspace ${n}";
-        "shift+${n}" = "move-node-to-workspace ${n}";
+    // lib.mergeAttrsList (map (n: let
+        key =
+          if n == "10"
+          then "0"
+          else n;
+      in {
+        "${key}" = "workspace ${n}";
+        "shift+${key}" = "move-node-to-workspace ${n}";
       })
       workspaces)
     // {
       tab = "workspace-back-and-forth";
-      "shift+tab" = "move-workspace-to-monitor --wrap-around next";
+      "ctrl+tab" = "move-node-to-monitor --wrap-around --focus-follows-window next";
       # Match Neovim's dividers. Minus stacks windows, pipe puts them side by side.
       minus = "split vertical";
       "shift+backslash" = "split horizontal";
@@ -39,6 +68,13 @@
       "shift+r" = "flatten-workspace-tree";
     };
 
+  bindings =
+    lib.mapAttrs (_: command: "${aerospace} ${command}") aerospaceBindings
+    // {
+      "shift+tab" = newWorkspace;
+      n = "/usr/bin/open -n -b com.google.Chrome --args --new-window chrome://newtab/";
+    };
+
   resize = {
     h = "resize width -50";
     j = "resize height -50";
@@ -48,16 +84,25 @@
 
   # skhd needs virtual key codes for punctuation.
   skhdBinding = shortcut: command: let
-    key = lib.removePrefix "shift+" shortcut;
-    shift = lib.optionalString (lib.hasPrefix "shift+" shortcut) " + shift";
+    parts = lib.splitString "+" shortcut;
+    key = lib.last parts;
+    modifiers = lib.concatStringsSep " + " ([mod] ++ lib.init parts);
     codes = {
       minus = "0x1B";
       backslash = "0x2A";
       equal = "0x18";
     };
-  in "${mod}${shift} - ${codes.${key} or key} : ${aerospace} ${command}";
+    chord = "${modifiers} - ${codes.${key} or key}";
+  in
+    if shortcut == "f"
+    then ''
+      ${chord} [
+        "Google Chrome" ~
+        * : ${command}
+      ]''
+    else "${chord} : ${command}";
 
-  kittyAction = command: "launch --type=background ${aerospace} ${command}";
+  kittyAction = command: "launch --type=background ${command}";
 in {
   programs.aerospace = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     enable = lib.mkDefault true;
@@ -65,9 +110,16 @@ in {
 
     settings = {
       config-version = 2;
-      persistent-workspaces = workspaces;
+      persistent-workspaces = ["1" "6"];
+      workspace-to-monitor-force-assignment =
+        lib.genAttrs macWorkspaces (_: ["built-in" "main"])
+        // lib.genAttrs odysseyWorkspaces (_: ["odyssey" "main"]);
       default-root-container-layout = "tiles";
       default-root-container-orientation = "auto";
+
+      # Follow workspace focus across displays without disturbing the pointer
+      # when it's already on the target display.
+      on-focused-monitor-changed = ["move-mouse monitor-lazy-center"];
 
       # Preserve explicit i3-style splits until the next window arrives.
       enable-normalization-flatten-containers = false;
@@ -130,7 +182,7 @@ in {
 
     extraConfig = ''
       map --new-mode=resize cmd+r
-      ${lib.concatStringsSep "\n" (lib.mapAttrsToList (key: command: "map --mode=resize ${key} ${kittyAction command}") resize)}
+      ${lib.concatStringsSep "\n" (lib.mapAttrsToList (key: command: "map --mode=resize ${key} ${kittyAction "${aerospace} ${command}"}") resize)}
       map --mode=resize escape pop_keyboard_mode
       map --mode=resize enter pop_keyboard_mode
 
